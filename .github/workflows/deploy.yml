@@ -28,7 +28,7 @@ jobs:
       - name: Website zusammenstellen
         run: |
           mkdir _site
-          cp -r index.html impressum.html datenschutz.html impressum datenschutz robots.txt sitemap.xml css js images _site/
+          cp -r index.html impressum.html datenschutz.html impressum datenschutz robots.txt sitemap.xml google*.html css js images _site/
           # Die Verwaltung ist eine eigene Website (scripts/publish-admin.py) und gehört nicht auf die Hauptseite
           rm -f _site/js/admin.js _site/css/admin.css
           rm -f _site/js/firebase-config.example.js
