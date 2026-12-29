@@ -1,6 +1,7 @@
 import { createStore, normalizeSettings } from './store.js';
 import * as P from './pricing.js';
 import { createCalendar } from './calendar.js';
+import { ensureFerien } from './holidays.js';
 
 const EMAIL = 'tomshuette.borkum@gmx.de';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -567,6 +568,7 @@ $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); }
 /* ---------- Start ---------- */
 renderPrices();
 renderSelection();
+ensureFerien().then((neu) => { if (neu) calendar.render(); });
 
 try {
   const store = await createStore();
@@ -575,6 +577,8 @@ try {
   state.bookings = bookings;
   renderPrices();
   renderImages(images);
+  // Direktlink zum Kalender: Position nach dem Laden der Bilder korrigieren
+  if (['#kalender', '#belegung'].includes(location.hash)) $(location.hash).scrollIntoView({ behavior: 'auto' });
 } catch (err) {
   console.warn('Daten konnten nicht geladen werden, es gelten die Standardwerte.', err);
 }

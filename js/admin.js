@@ -2,10 +2,10 @@ import { createStore, normalizeSettings } from './store.js';
 import { SECTIONS, DEFAULT_IMAGES, SEASON_COLORS, SEASON_PALETTE } from './config-defaults.js';
 import * as P from './pricing.js';
 import { createCalendar, ICON_FERIEN, ICON_HOLIDAY } from './calendar.js';
-import { FERIEN, holidayFor } from './holidays.js';
+import { FERIEN, holidayFor, ensureFerien } from './holidays.js';
 
-// Pfade zu Website-Dateien (die Verwaltung liegt im Unterordner /admin/)
-const asset = (path) => new URL(`../${path}`, import.meta.url).href;
+// Standardfotos liegen auf der Hauptseite, die Verwaltung ist eine eigene Website
+const asset = (path) => new URL(path, 'https://tomshuetteborkum.de/').href;
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -579,6 +579,8 @@ store.onAuth(async (user) => {
   $('#admin-email').textContent = (user.email || '').replace(`@${ADMIN_DOMAIN}`, '');
   await loadAll();
 });
+
+ensureFerien().then((neu) => { if (neu) { calendar.render(); $$('#season-rows .season-row').forEach(updateHint); } });
 
 const initial = location.hash.slice(1);
 showTab(['belegung', 'preise', 'bilder'].includes(initial) ? initial : 'belegung');

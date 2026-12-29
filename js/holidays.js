@@ -1,16 +1,26 @@
 // Feiertage (Niedersachsen, dort liegt Borkum) und Schulferien NRW für die Kalender-Hinweise.
 import { toISO, addDays } from './pricing.js';
+import { FERIEN_DATA } from './ferien-data.js';
 
-// Schulferien NRW laut Ferienordnung des Schulministeriums NRW
-export const FERIEN = [
-  { name: 'Herbstferien NRW', from: '2026-10-17', to: '2026-10-31' },
-  { name: 'Weihnachtsferien NRW', from: '2026-12-23', to: '2027-01-06' },
-  { name: 'Osterferien NRW', from: '2027-03-22', to: '2027-04-03' },
-  { name: 'Pfingstferien NRW', from: '2027-05-18', to: '2027-05-18' },
-  { name: 'Sommerferien NRW', from: '2027-07-19', to: '2027-08-31' },
-  { name: 'Herbstferien NRW', from: '2027-10-23', to: '2027-11-06' },
-  { name: 'Weihnachtsferien NRW', from: '2027-12-24', to: '2028-01-08' },
-];
+// Schulferien NRW, werden automatisch aktualisiert (scripts/update-ferien.mjs)
+export const FERIEN = [...FERIEN_DATA];
+
+// Reserve: Reichen die mitgelieferten Daten kein Jahr mehr voraus, direkt bei der Ferien-Schnittstelle nachladen.
+// Liefert true, wenn neue Ferien dazugekommen sind.
+export async function ensureFerien() {
+  const today = new Date();
+  const until = toISO(addDays(today, 400));
+  if (FERIEN.some((f) => f.to >= until)) return false;
+  try {
+    const res = await fetch(`https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-NW&languageIsoCode=DE&validFrom=${toISO(today)}&validTo=${toISO(addDays(today, 1000))}`);
+    const list = (await res.json()).map((h) => ({ name: `${h.name[0].text} NRW`, from: h.startDate, to: h.endDate }));
+    const neu = list.filter((h) => !FERIEN.some((f) => f.from === h.from));
+    FERIEN.push(...neu);
+    return neu.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 // Ostersonntag nach der Gaußschen Osterformel (Anonymer gregorianischer Algorithmus)
 function easter(year) {
